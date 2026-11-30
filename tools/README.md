@@ -126,9 +126,10 @@ bazel run //tools:generate_conformance_matrix -- \
 ### Common Maintenance Workflows
 
 *   **Adding new conformance tests or runtime skips**:
-    1.  Add the test cases to `tests/simple/testdata/<suite>.textproto` and add
-        any runtime skips (`<suite>/<section>` or `<suite>/<section>/<test>`) to
-        the corresponding runtime `BUILD` file.
+    1.  Add the test cases to `tests/simple/testdata/<suite>.textproto` in
+        [cel-expr/cel-conformance](https://github.com/cel-expr/cel-conformance)
+        and add any runtime skips (`<suite>/<section>` or
+        `<suite>/<section>/<test>`) to the corresponding runtime `BUILD` file.
     2.  Run
         `bazel run //tools:generate_conformance_matrix`
         to automatically append the new skips or disabled suites into
@@ -146,8 +147,9 @@ bazel run //tools:generate_conformance_matrix -- \
         `✅` are automatically omitted from `doc/conformance.md`).
     3.  Regenerate `doc/conformance.md`.
 *   **Renaming or deleting tests in `.textproto`**:
-    1.  Update `tests/simple/testdata/<suite>.textproto` and any corresponding
-        runtime `BUILD` skip lists.
+    1.  Update `tests/simple/testdata/<suite>.textproto` in
+        [cel-expr/cel-conformance](https://github.com/cel-expr/cel-conformance)
+        and any corresponding runtime `BUILD` skip lists.
     2.  Remove or update any stale skip patterns in
         `tools/conformance_manifest.yaml` reported by the skip validation gate,
         then regenerate `doc/conformance.md`.
