@@ -24,9 +24,11 @@ validate the
 
 ## How It Works
 
-1.  **Corpus Discovery (`--testdata_dir`)**: Parses all `.textproto` files under
-    `tests/simple/testdata/` into `cel.expr.conformance.test.SimpleTestFile`
-    messages to discover every suite, section, and test name.
+1.  **Corpus Discovery (`--testdata_dir`)**: Parses all `.textproto` files from
+    `cel-expr/cel-conformance` (`tests/simple/testdata/`, provided via the
+    `@cel_conformance//tests/simple:simple_testdata` Bazel dependency) into
+    `cel.expr.conformance.test.SimpleTestFile` messages to discover every suite,
+    section, and test name.
 2.  **BUILD File Skip and Suite Synchronization (One-Way Append)**: When run
     with workspace access to runtime `BUILD` files (`build_file`,
     `build_skip_var`, and `build_tests_var` declared in
@@ -75,7 +77,8 @@ bazel run //tools:generate_conformance_matrix
 ```
 
 The generator detects `BUILD_WORKSPACE_DIRECTORY` and resolves default paths to
-`conformance_manifest.yaml`, `conformance_notes.yaml`, `tests/simple/testdata`,
+`conformance_manifest.yaml`, `conformance_notes.yaml`,
+`@cel_conformance//tests/simple:simple_testdata` (from Bazel runfiles),
 and `doc/conformance.md`. In a standalone `cel-spec` checkout this
 regenerates `doc/conformance.md` directly from the manifest, notes, and
 testdata corpus; when `--build_root <workspace>`
@@ -115,7 +118,6 @@ bazel test //tools:generate_conformance_matrix_test
 bazel run //tools:generate_conformance_matrix -- \
   --manifest tools/conformance_manifest.yaml \
   --notes tools/conformance_notes.yaml \
-  --testdata_dir tests/simple/testdata \
   --strict_manifest \
   --baseline_markdown doc/conformance.md \
   --check_consistency doc/conformance.md
@@ -124,9 +126,10 @@ bazel run //tools:generate_conformance_matrix -- \
 ### Common Maintenance Workflows
 
 *   **Adding new conformance tests or runtime skips**:
-    1.  Add the test cases to `tests/simple/testdata/<suite>.textproto` and add
-        any runtime skips (`<suite>/<section>` or `<suite>/<section>/<test>`) to
-        the corresponding runtime `BUILD` file.
+    1.  Add the test cases to `tests/simple/testdata/<suite>.textproto` in
+        [cel-expr/cel-conformance](https://github.com/cel-expr/cel-conformance)
+        and add any runtime skips (`<suite>/<section>` or
+        `<suite>/<section>/<test>`) to the corresponding runtime `BUILD` file.
     2.  Run
         `bazel run //tools:generate_conformance_matrix`
         to automatically append the new skips or disabled suites into
@@ -144,8 +147,9 @@ bazel run //tools:generate_conformance_matrix -- \
         `✅` are automatically omitted from `doc/conformance.md`).
     3.  Regenerate `doc/conformance.md`.
 *   **Renaming or deleting tests in `.textproto`**:
-    1.  Update `tests/simple/testdata/<suite>.textproto` and any corresponding
-        runtime `BUILD` skip lists.
+    1.  Update `tests/simple/testdata/<suite>.textproto` in
+        [cel-expr/cel-conformance](https://github.com/cel-expr/cel-conformance)
+        and any corresponding runtime `BUILD` skip lists.
     2.  Remove or update any stale skip patterns in
         `tools/conformance_manifest.yaml` reported by the skip validation gate,
         then regenerate `doc/conformance.md`.

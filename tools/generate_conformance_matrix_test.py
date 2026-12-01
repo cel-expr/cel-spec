@@ -1751,7 +1751,9 @@ class GenerateConformanceMatrixTest(unittest.TestCase):
     tools_dir = os.path.join(spec_root, "tools")
     manifest_path = os.path.join(tools_dir, "conformance_manifest.yaml")
     notes_path = os.path.join(tools_dir, "conformance_notes.yaml")
-    testdata_dir = os.path.join(spec_root, "tests/simple/testdata")
+    testdata_dir = gcm._find_runfiles_testdata_dir() or os.path.join(
+        spec_root, "tests/simple/testdata"
+    )
     markdown_path = os.path.join(spec_root, "doc/conformance.md")
 
     exit_code = gcm.main([

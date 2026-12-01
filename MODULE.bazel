@@ -25,6 +25,10 @@ bazel_dep(
     version = "0.53.0",
     repo_name = "io_bazel_rules_go",
 )
+single_version_override(
+    module_name = "rules_go",
+    version = "0.59.0",
+)
 bazel_dep(
     name = "rules_java",
     version = "7.6.5",
@@ -38,11 +42,26 @@ bazel_dep(
     version = "0.35.0",
 )
 
+bazel_dep(
+    name = "cel-conformance",
+    version = "0.1.0",
+    dev_dependency = True,
+    repo_name = "cel_conformance",
+)
+# TODO: Remove git_override once cel-conformance is published on BCR.
+git_override(
+    module_name = "cel-conformance",
+    commit = "ba9e74137108323a01b04d977f781f9ee147b61b",
+    remote = "https://github.com/cel-expr/cel-conformance",
+)
+
 ### PYTHON ###
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(
     ignore_root_user_error = True,
-    python_version = "3.11",
+    # Python 3.12 omits bundled setuptools (whose filenames contain spaces that
+    # break Bazel 7.3.2 runfiles manifest parsing under rules_python >= 1.6).
+    python_version = "3.12",
 )
 
 go_sdk = use_extension("@io_bazel_rules_go//go:extensions.bzl", "go_sdk")

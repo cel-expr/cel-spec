@@ -34,6 +34,11 @@ from cel.expr.conformance.test import simple_pb2
 from google.protobuf import text_format
 import yaml
 
+try:
+  from python.runfiles import runfiles as _bazel_runfiles
+except ImportError:
+  _bazel_runfiles = None
+
 # Register extension and Any message descriptors in the default pool.
 _ = (_ext.DESCRIPTOR, _proto2.DESCRIPTOR, _proto3.DESCRIPTOR)
 
@@ -2570,6 +2575,19 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
   return parser.parse_args(argv)
 
 
+def _find_runfiles_testdata_dir() -> str | None:
+  """Locates tests/simple/testdata from @cel_conformance Bazel runfiles."""
+  if _bazel_runfiles is None:
+    return None
+  r = _bazel_runfiles.Create()
+  if r is None:
+    return None
+  probe = r.Rlocation("cel_conformance/tests/simple/testdata/basic.textproto")
+  if probe and os.path.isfile(probe):
+    return os.path.dirname(probe)
+  return None
+
+
 def _resolve_workspace_args(args: argparse.Namespace) -> str | None:
   """Resolves default workspace paths on args and determines build_root.
 
@@ -2594,7 +2612,12 @@ def _resolve_workspace_args(args: argparse.Namespace) -> str | None:
     if not args.notes:
       args.notes = os.path.join(spec_dir, "tools/conformance_notes.yaml")
     if not args.testdata_dir and not args.reports:
-      args.testdata_dir = os.path.join(spec_dir, "tests/simple/testdata")
+      local_testdata = os.path.join(spec_dir, "tests/simple/testdata")
+      args.testdata_dir = (
+          local_testdata
+          if os.path.isdir(local_testdata)
+          else (_find_runfiles_testdata_dir() or local_testdata)
+      )
     if not args.output and not args.check_consistency and not args.reports:
       args.output = os.path.join(spec_dir, "doc/conformance.md")
 
