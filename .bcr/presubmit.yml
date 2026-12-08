@@ -1,7 +1,7 @@
 matrix:
   platform:
-  - debian11
-  - ubuntu2004
+  - debian13
+  - ubuntu2404
   - macos
   - macos_arm64
   bazel:
