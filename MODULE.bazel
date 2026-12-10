@@ -1,5 +1,6 @@
 module(
     name = "cel-spec",
+    compatibility_level = 1,
 )
 
 bazel_dep(
@@ -47,12 +48,6 @@ bazel_dep(
     version = "0.1.0",
     dev_dependency = True,
     repo_name = "cel_conformance",
-)
-# TODO: Remove git_override once cel-conformance is published on BCR.
-git_override(
-    module_name = "cel-conformance",
-    commit = "ba9e74137108323a01b04d977f781f9ee147b61b",
-    remote = "https://github.com/cel-expr/cel-conformance",
 )
 
 ### PYTHON ###
