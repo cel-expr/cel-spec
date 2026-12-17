@@ -5,8 +5,8 @@ matrix:
   - macos
   - macos_arm64
   bazel:
+  - 9.x
   - 8.x
-  - 7.x
 tasks:
   verify_targets:
     name: Verify build targets
@@ -15,6 +15,8 @@ tasks:
     build_flags:
     - '--host_copt=-Wno-deprecated-declarations'
     - '--copt=-Wno-deprecated-declarations'
+    # Needed for Bazel 9 until cel-spec bumps rules_go past 0.53.0.
+    - '--incompatible_autoload_externally=+@rules_cc'
     build_targets: &cel_build_targets
     - '@cel-spec//proto/cel/expr:checked_cc_proto'
     - '@cel-spec//proto/cel/expr:eval_cc_proto'
@@ -26,4 +28,6 @@ tasks:
     name: "Verify Windows build targets"
     platform: windows
     bazel: ${{ bazel }}
+    build_flags:
+    - '--incompatible_autoload_externally=+@rules_cc'
     build_targets: *cel_build_targets
